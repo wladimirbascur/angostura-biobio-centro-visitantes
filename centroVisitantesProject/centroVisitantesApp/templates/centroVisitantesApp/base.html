@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Centro de Visitantes Angostura{% endblock %}</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+    crossorigin=""/>
+  <link rel="stylesheet" href="{% static 'centroVisitantesApp/css/styles.css' %}">
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+    crossorigin=""></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-container">
+      <div class="logo-area">
+        <a href="/">
+          <img src="{% static 'centroVisitantesApp/img/Logo-Angostura.png' %}" alt="Angostura del Biobío" class="site-logo">
+        </a>
+      </div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="{% url 'index' %}#fauna" class="nav-link">Fauna</a></li>
+          <li><a href="{% url 'index' %}#flora" class="nav-link">Flora</a></li>
+          <li><a href="{% url 'index' %}#historia" class="nav-link">Historia</a></li>
+          <li><a href="{% url 'index' %}#cultura" class="nav-link">Cultura</a></li>
+          <li><a href="{% url 'ubicacion' %}" class="nav-link">Ubicación</a></li>
+          <li><a href="{% url 'reservas' %}" class="nav-link nav-cta">Reservas</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="container">
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="message {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© Centro de Visitantes Angostura</div>
+  </footer>
+  <script src="{% static 'centroVisitantesApp/js/map.js' %}"></script>
+</body>
+</html>

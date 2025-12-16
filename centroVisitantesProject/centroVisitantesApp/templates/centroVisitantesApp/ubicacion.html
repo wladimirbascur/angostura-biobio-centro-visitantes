@@ -1,0 +1,449 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ubicación - Angostura del Biobío</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+    crossorigin=""/>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+    crossorigin=""></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    
+    .ubicacion-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+    
+    .ubicacion-header h1 {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    .ubicacion-header p {
+      font-size: 20px;
+      font-weight: 400;
+      opacity: 0.95;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .map-container {
+      width: 100%;
+      max-width: 1200px;
+      height: 600px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      border: 4px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    #ubicacion-map {
+      width: 100%;
+      height: 100%;
+    }
+    
+    /* Estilos para marcadores */
+    .marker-blue {
+      width: 32px;
+      height: 40px;
+      position: relative;
+    }
+    
+    .marker-blue::before {
+      content: '';
+      position: absolute;
+      width: 32px;
+      height: 40px;
+      background: #3388ff;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      left: 0;
+      top: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    .marker-blue::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+      left: 10px;
+      top: 8px;
+      z-index: 2;
+    }
+    
+    .marker-green {
+      width: 32px;
+      height: 40px;
+      position: relative;
+    }
+    
+    .marker-green::before {
+      content: '';
+      position: absolute;
+      width: 32px;
+      height: 40px;
+      background: #27ae60;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      left: 0;
+      top: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    .marker-green::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+      left: 10px;
+      top: 8px;
+      z-index: 2;
+    }
+    
+    .marker-pink {
+      width: 40px;
+      height: 50px;
+      position: relative;
+    }
+    
+    .marker-pink::before {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 50px;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      left: 0;
+      top: 0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+    
+    .marker-pink::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      left: 12px;
+      top: 10px;
+      z-index: 2;
+    }
+    
+    /* Popup personalizado */
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+      padding: 0 !important;
+    }
+    
+    .custom-popup {
+      padding: 0;
+      margin: 0;
+    }
+    
+    .popup-header {
+      background: linear-gradient(135deg, #3388ff 0%, #2c5aa0 100%);
+      padding: 12px 16px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .popup-header h3 {
+      margin: 0;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .popup-body {
+      padding: 12px 16px;
+    }
+    
+    .popup-body h4 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .popup-body p {
+      margin: 4px 0;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .popup-location {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e74c3c;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .back-button {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: white;
+      color: #1e3c72;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+    
+    .back-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      .ubicacion-header h1 {
+        font-size: 32px;
+      }
+      
+      .ubicacion-header p {
+        font-size: 16px;
+      }
+      
+      .map-container {
+        height: 500px;
+      }
+      
+      body {
+        padding: 20px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="{% url 'index' %}" class="back-button">← Volver al inicio</a>
+  
+  <div class="ubicacion-header">
+    <h1>Ubicación - Angostura del Biobío</h1>
+    <p>Quilaco - Santa Bárbara, Región del Biobío</p>
+  </div>
+  
+  <div class="map-container">
+    <div id="ubicacion-map"></div>
+  </div>
+  
+  <script>
+    // Inicializar el mapa
+    const map = L.map('ubicacion-map', {
+      center: [-37.4584, -71.6885],
+      zoom: 13,
+      zoomControl: true,
+      scrollWheelZoom: true
+    });
+    
+    // Agregar capa de mapa
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(map);
+    
+    // Crear iconos personalizados
+    const blueIcon = L.divIcon({
+      className: 'marker-blue',
+      iconSize: [32, 40],
+      iconAnchor: [16, 40],
+      popupAnchor: [0, -40]
+    });
+    
+    const greenIcon = L.divIcon({
+      className: 'marker-green',
+      iconSize: [32, 40],
+      iconAnchor: [16, 40],
+      popupAnchor: [0, -40]
+    });
+    
+    const pinkIcon = L.divIcon({
+      className: 'marker-pink',
+      iconSize: [40, 50],
+      iconAnchor: [20, 50],
+      popupAnchor: [0, -50]
+    });
+    
+    // Marcador principal (punto de encuentro) - Rosa
+    const mainMarker = L.marker([-37.4584, -71.6885], { icon: pinkIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header">
+            <h3>🏛️ Angostura del Biobío</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Tour de la Energía y Naturaleza</h4>
+            <p>Quilaco - Santa Bárbara</p>
+            <div class="popup-location">
+              📍 Punto de encuentro principal
+            </div>
+          </div>
+        </div>
+      `)
+      .openPopup();
+    
+    // Camping - Verde
+    L.marker([-37.4620, -71.6790], { icon: greenIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header" style="background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);">
+            <h3>⛺ Camping Angostura</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Zona de Camping</h4>
+            <p>Sitios equipados con servicios</p>
+            <p><strong>Capacidad:</strong> 50 sitios</p>
+            <p><strong>Desde:</strong> $15.000/noche</p>
+          </div>
+        </div>
+      `);
+    
+    // Parque Natural - Verde
+    L.marker([-37.4540, -71.6750], { icon: greenIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header" style="background: linear-gradient(135deg, #16a085 0%, #0e6655 100%);">
+            <h3>🌲 Parque Natural</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Senderos y Naturaleza</h4>
+            <p>5 rutas señalizadas</p>
+            <p><strong>Duración:</strong> 30 min - 3 hrs</p>
+            <p><strong>Observación de aves</strong></p>
+          </div>
+        </div>
+      `);
+    
+    // Mirador - Verde
+    L.marker([-37.4500, -71.6950], { icon: greenIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header" style="background: linear-gradient(135deg, #16a085 0%, #0e6655 100%);">
+            <h3>👁️ Mirador Panorámico</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Vista 360° del Valle</h4>
+            <p>Altitud: 780 m.s.n.m.</p>
+            <p><strong>Acceso:</strong> 15 min caminata</p>
+            <p>Atardecer espectacular ⭐</p>
+          </div>
+        </div>
+      `);
+    
+    // Restaurante - Azul
+    L.marker([-37.4560, -71.6920], { icon: blueIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header">
+            <h3>🍽️ Restaurante Mirador</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Gastronomía Regional</h4>
+            <p>Vista panorámica al embalse</p>
+            <p><strong>Horario:</strong> 12:00 - 22:00 hrs</p>
+            <p><strong>Especialidad:</strong> Trucha y cordero</p>
+          </div>
+        </div>
+      `);
+    
+    // Represa - Azul
+    L.marker([-37.4650, -71.7050], { icon: blueIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header">
+            <h3>🌊 Represa Angostura</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Central Hidroeléctrica</h4>
+            <p>Altura: 150 metros</p>
+            <p><strong>Capacidad:</strong> 316 MW</p>
+            <p><strong>Inauguración:</strong> 2011</p>
+          </div>
+        </div>
+      `);
+    
+    // Museo - Azul (adicional)
+    L.marker([-37.4500, -71.6820], { icon: blueIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div class="custom-popup">
+          <div class="popup-header">
+            <h3>🏛️ Museo Centro de Visitantes</h3>
+          </div>
+          <div class="popup-body">
+            <h4>Exposiciones Interactivas</h4>
+            <p>Fauna, flora e historia local</p>
+            <p><strong>Horario:</strong> Mar-Dom 9:00-18:00</p>
+            <p><strong>Entrada:</strong> $3.000</p>
+          </div>
+        </div>
+      `);
+    
+    // Círculo rojo grande alrededor del área principal
+    L.circle([-37.4584, -71.6885], {
+      color: '#e74c3c',
+      fillColor: '#e74c3c',
+      fillOpacity: 0.1,
+      radius: 1500,
+      weight: 3,
+      opacity: 0.6
+    }).addTo(map);
+    
+    // Círculo pequeño en el punto principal
+    L.circle([-37.4584, -71.6885], {
+      color: '#e74c3c',
+      fillColor: '#e74c3c',
+      fillOpacity: 0.3,
+      radius: 300,
+      weight: 2,
+      opacity: 0.8
+    }).addTo(map);
+  </script>
+</body>
+</html>

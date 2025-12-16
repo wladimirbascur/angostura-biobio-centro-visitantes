@@ -1,0 +1,44 @@
+# Python
+*.py[cod]
+*$py.class
+*.so
+.Python
+__pycache__/
+*.pyc
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+
+# Entorno virtual
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de configuración sensibles (NO SUBIR CONTRASEÑAS)
+# settings.py con credenciales reales debe estar en .gitignore
+# Pero para este ejemplo lo dejaremos
+
+# Migraciones (opcional - algunos prefieren no subirlas)
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# Archivos temporales
+crear_admin.py
+*.bak
+*.tmp

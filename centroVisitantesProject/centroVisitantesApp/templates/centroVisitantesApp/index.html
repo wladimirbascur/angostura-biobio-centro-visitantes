@@ -1,0 +1,157 @@
+{% extends 'centroVisitantesApp/base.html' %}
+{% load static %}
+{% block title %}Inicio - Centro de Visitantes{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-content">
+    <h2>Bienvenido al Centro de Visitantes Angostura</h2>
+    <p class="hero-subtitle">Descubre la riqueza natural y cultural del Biobío</p>
+    <p class="hero-description">Explora nuestras exposiciones de fauna, flora, historia y cultura local. Reserva tu visita y vive una experiencia única.</p>
+    <a class="btn-reserva" href="{% url 'reservas' %}">Reservar Visita</a>
+  </div>
+</section>
+
+<!-- Secciones de página completas -->
+{% for area in areas %}
+<section id="{{ area.slug }}" class="site-section">
+  <div class="section-content container">
+    <div class="section-text">
+      <h2>{{ area.name }}</h2>
+      <h4 class="muted">{{ area.subtitle }}</h4>
+      <p>{{ area.description }}</p>
+      <p><a class="btn" href="{% url 'area_detail' slug=area.slug %}">Ver más</a></p>
+    </div>
+    <div class="section-gallery">
+      <div class="carousel" data-carousel>
+        <div class="carousel-track" data-carousel-track>
+          {% if area.images %}
+            {% for image in area.images %}
+            <div class="carousel-slide">
+              {% if image.src %}
+                <img src="{% static image.src %}" alt="{{ image.title|default:area.name }}" class="carousel-image" loading="lazy">
+                {% if image.title %}
+                <div class="carousel-caption">
+                  <h4>{{ image.title }}</h4>
+                  {% if image.description %}
+                  <p>{{ image.description|truncatewords:30 }}</p>
+                  {% endif %}
+                </div>
+                {% endif %}
+              {% else %}
+                <img src="{% static image %}" alt="{{ area.name }}" class="carousel-image" loading="lazy">
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="carousel-slide">
+              <img src="{% static 'centroVisitantesApp/img/centro-visitantes.jpg' %}" alt="{{ area.name }}" class="carousel-image">
+            </div>
+          {% endif %}
+        </div>
+        <button class="carousel-btn carousel-prev" aria-label="Anterior" type="button">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="carousel-btn carousel-next" aria-label="Siguiente" type="button">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <div class="carousel-indicators" data-carousel-indicators></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<script>
+(function() {
+  // Inicializar todos los carruseles
+  const carousels = document.querySelectorAll('[data-carousel]');
+  
+  carousels.forEach((carousel) => {
+    const track = carousel.querySelector('[data-carousel-track]');
+    const slides = Array.from(track.children);
+    const prevBtn = carousel.querySelector('.carousel-prev');
+    const nextBtn = carousel.querySelector('.carousel-next');
+    const indicatorsContainer = carousel.querySelector('[data-carousel-indicators]');
+    
+    if (slides.length === 0) return;
+    
+    let currentIndex = 0;
+    let autoPlayInterval;
+    
+    // Crear indicadores
+    slides.forEach((_, index) => {
+      const indicator = document.createElement('button');
+      indicator.className = 'carousel-indicator' + (index === 0 ? ' active' : '');
+      indicator.setAttribute('aria-label', `Ir a imagen ${index + 1}`);
+      indicator.addEventListener('click', () => goToSlide(index));
+      indicatorsContainer.appendChild(indicator);
+    });
+    
+    const indicators = Array.from(indicatorsContainer.children);
+    
+    function goToSlide(index) {
+      currentIndex = (index + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      
+      indicators.forEach((indicator, i) => {
+        indicator.classList.toggle('active', i === currentIndex);
+      });
+    }
+    
+    function nextSlide() {
+      goToSlide(currentIndex + 1);
+    }
+    
+    function prevSlide() {
+      goToSlide(currentIndex - 1);
+    }
+    
+    function startAutoPlay() {
+      autoPlayInterval = setInterval(nextSlide, 5000);
+    }
+    
+    function stopAutoPlay() {
+      clearInterval(autoPlayInterval);
+    }
+    
+    // Event listeners
+    if (prevBtn) prevBtn.addEventListener('click', () => {
+      prevSlide();
+      stopAutoPlay();
+      startAutoPlay();
+    });
+    
+    if (nextBtn) nextBtn.addEventListener('click', () => {
+      nextSlide();
+      stopAutoPlay();
+      startAutoPlay();
+    });
+    
+    carousel.addEventListener('mouseenter', stopAutoPlay);
+    carousel.addEventListener('mouseleave', startAutoPlay);
+    
+    // Iniciar autoplay solo si hay más de una imagen
+    if (slides.length > 1) {
+      startAutoPlay();
+    }
+  });
+})();
+</script>
+
+<!-- Sección del Mapa Interactivo -->
+<section class="map-section-full">
+  <div class="map-full-container">
+    <div class="map-full-header">
+      <h2>Ubicación - Angostura del Biobío</h2>
+      <p>Quilaco - Santa Bárbara, Región del Biobío</p>
+    </div>
+    <div id="interactive-map" class="interactive-map-full"></div>
+  </div>
+</section>
+
+{% endblock %}

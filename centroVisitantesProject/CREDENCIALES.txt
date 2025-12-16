@@ -1,0 +1,17 @@
+===========================================
+CREDENCIALES PARA EL PANEL DE ADMINISTRACIÓN
+===========================================
+
+URL: http://127.0.0.1:8000/admin/
+
+USUARIO: admin
+CONTRASEÑA: 1234
+
+INSTRUCCIONES:
+1. Abre el navegador
+2. Ve a la URL de arriba
+3. Copia y pega exactamente: admin
+4. Copia y pega exactamente: 1234
+5. Haz clic en "Log in"
+
+NOTA: Todo en MINÚSCULAS, sin espacios.

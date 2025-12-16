@@ -1,0 +1,66 @@
+{% extends 'centroVisitantesApp/base.html' %}
+{% load static %}
+{% block title %}{{ area.name }} - Centro de Visitantes{% endblock %}
+{% block content %}
+<article class="area-detail">
+  <h2>{{ area.name }}</h2>
+  <h4 class="muted">{{ area.subtitle }}</h4>
+  <p>{{ area.description }}</p>
+
+  <section class="gallery">
+    <div class="gallery-main">
+      {% if area.images.0.src %}
+      <img id="main-image" src="{% static area.images.0.src %}" alt="{{ area.images.0.title }}" />
+      <div class="image-info">
+        <h3>{{ area.images.0.title }}</h3>
+        <p>{{ area.images.0.description }}</p>
+      </div>
+      {% else %}
+      <img id="main-image" src="{% static area.images.0 %}" alt="{{ area.name }}" />
+      {% endif %}
+    </div>
+    <div class="gallery-thumbs">
+      {% for img in area.images %}
+      {% if img.src %}
+      <img class="thumb" src="{% static img.src %}" data-src="{% static img.src %}" data-title="{{ img.title }}" data-description="{{ img.description }}" alt="{{ img.title }}" />
+      {% else %}
+      <img class="thumb" src="{% static img %}" data-src="{% static img %}" alt="" />
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <p><a class="back" href="/">← Volver al inicio</a></p>
+</article>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const thumbs = document.querySelectorAll('.thumb');
+    const mainImage = document.getElementById('main-image');
+    const imageInfo = document.querySelector('.image-info');
+    
+    thumbs.forEach(thumb => {
+      thumb.addEventListener('click', function() {
+        const newSrc = this.dataset.src;
+        const title = this.dataset.title;
+        const description = this.dataset.description;
+        
+        mainImage.src = newSrc;
+        mainImage.alt = title || '';
+        
+        if (imageInfo && title && description) {
+          imageInfo.querySelector('h3').textContent = title;
+          imageInfo.querySelector('p').textContent = description;
+        }
+        
+        thumbs.forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+    
+    if (thumbs.length > 0) {
+      thumbs[0].classList.add('active');
+    }
+  });
+</script>
+{% endblock %}

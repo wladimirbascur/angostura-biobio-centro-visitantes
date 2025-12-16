@@ -1,0 +1,70 @@
+{% extends 'centroVisitantesApp/base.html' %}
+{% block title %}Reserva Unificada - Angostura del Biobío{% endblock %}
+{% block content %}
+
+<div class="reserva-container">
+  <div class="reserva-left">
+    <div class="reserva-header">
+      <h1>ANGOSTURA</h1>
+      <p class="subtitle">del Biobío | Quilaco – Santa Bárbara</p>
+    </div>
+  </div>
+  
+  <div class="reserva-right">
+    <form method="post" class="reserva-form">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" name="nombre" placeholder="Ej: Juan Pérez González" required />
+      </div>
+      
+      <div class="form-group">
+        <label>RUT</label>
+        <input type="text" name="rut" placeholder="Ej: 12.345.678-9" />
+      </div>
+      
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="tel" name="telefono" placeholder="Ej: +56912345678" />
+      </div>
+      
+      <div class="form-group">
+        <label>Correo Electrónico</label>
+        <input type="email" name="email" placeholder="correo@ejemplo.com" required />
+      </div>
+      
+      <h3 class="form-section-title">Datos de la Reserva</h3>
+      
+      <div class="form-group">
+        <label>Fecha de Visita</label>
+        <input type="date" name="fecha" placeholder="dd-mm-aaaa" required />
+      </div>
+      
+      <div class="form-group">
+        <label>N° de Personas</label>
+        <input type="number" name="personas" min="1" value="2" required />
+      </div>
+      
+      <div class="form-group">
+        <label>Tipo de Servicio</label>
+        <select name="servicio" required>
+          <option value="">Selecciona un servicio</option>
+          <option value="tour-guiado">Tour Museo Angostura</option>
+
+        </select>
+      </div>
+      
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" name="notificaciones" />
+          <span>Deseo recibir ofertas y notificaciones sobre nuevos tours y promociones</span>
+        </label>
+      </div>
+      
+      <button type="submit" class="btn-confirmar">Confirmar Reserva</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
